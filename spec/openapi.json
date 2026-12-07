@@ -242,7 +242,7 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.414Z",
+            "default": "2026-12-07T06:12:21.160Z",
             "type": "string",
             "format": "date-time"
           },
@@ -314,6 +314,7 @@
             "type": "string",
             "enum": [
               "normal",
+              "free",
               "sandbox",
               "demo"
             ]
@@ -355,7 +356,7 @@
             "maxLength": 128
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.417Z",
+            "default": "2026-12-07T06:12:21.163Z",
             "type": "string",
             "format": "date-time"
           },
@@ -436,7 +437,7 @@
             "maxLength": 64
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.388Z",
+            "default": "2026-12-07T06:12:21.139Z",
             "type": "string",
             "format": "date-time"
           },
@@ -540,7 +541,7 @@
             "maxLength": 64
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.388Z",
+            "default": "2026-12-07T06:12:21.139Z",
             "type": "string",
             "format": "date-time"
           },
@@ -7349,7 +7350,13 @@
               "Xlsx",
               "Pptx",
               "Text",
-              "Video"
+              "Video",
+              "Visio",
+              "Audio",
+              "Odf",
+              "Email",
+              "Archive",
+              "Drawio"
             ]
           },
           "artifactType": {
@@ -7382,7 +7389,7 @@
             "type": "number"
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.434Z",
+            "default": "2026-12-07T06:12:21.180Z",
             "type": "string",
             "format": "date-time"
           },
@@ -7448,7 +7455,7 @@
             "type": "boolean"
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.495Z",
+            "default": "2026-12-07T06:12:21.897Z",
             "type": "string",
             "format": "date-time"
           }
@@ -7503,7 +7510,7 @@
             "type": "boolean"
           },
           "createdAt": {
-            "default": "2026-10-14T14:41:43.495Z",
+            "default": "2026-12-07T06:12:21.897Z",
             "type": "string",
             "format": "date-time"
           },
@@ -9115,7 +9122,13 @@
                   "Xlsx",
                   "Pptx",
                   "Text",
-                  "Video"
+                  "Video",
+                  "Visio",
+                  "Audio",
+                  "Odf",
+                  "Email",
+                  "Archive",
+                  "Drawio"
                 ]
               },
               "artifactType": {
@@ -9148,7 +9161,7 @@
                 "type": "number"
               },
               "createdAt": {
-                "default": "2026-10-14T14:41:43.434Z",
+                "default": "2026-12-07T06:12:21.180Z",
                 "type": "string",
                 "format": "date-time"
               },
@@ -10188,7 +10201,14 @@
                       "it",
                       "nl",
                       "ja",
-                      "tr"
+                      "tr",
+                      "pl",
+                      "cs",
+                      "hu",
+                      "id",
+                      "ko",
+                      "vi",
+                      "th"
                     ]
                   }
                 },
@@ -10734,6 +10754,460 @@
         }
       }
     },
+    "/v1/tenant/{tenantId}/audit": {
+      "get": {
+        "operationId": "getTenantTenantIdAudit",
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Read the audit log",
+        "description": "A tenant-scoped key reads its tenant; an organization-scoped key may pass `scope=organization` to read the whole organization (including org-level rows). Keyset-paged, newest first; the date range is clamped to 90 days.",
+        "x-required-key-type": "tenant-or-organization",
+        "x-required-scope": "read",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tenant",
+                "organization"
+              ]
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "description": "One action code from the audit catalogue",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionContains",
+            "in": "query",
+            "required": false,
+            "description": "Substring filter on the action code, e.g. `user`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionPrefix",
+            "in": "query",
+            "required": false,
+            "description": "Prefix filter, e.g. `auth.login`",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "success",
+                "failure",
+                "denied",
+                "error"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actorEmail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "actorEmailContains",
+            "in": "query",
+            "required": false,
+            "description": "Substring filter on the actor email, case-insensitive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The `nextCursor` from the previous page",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audit page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "truncated"
+                  ],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true
+                    },
+                    "truncated": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/v1/tenant/{tenantId}/audit/exports": {
+      "post": {
+        "operationId": "postTenantTenantIdAuditExports",
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Create a bounded audit export",
+        "description": "Reads the requested range and stores an NDJSON.gz copy in the export prefix; the response carries the export id, record count and byte size. A range above the export cap is refused with 400 rather than truncated.",
+        "x-required-key-type": "tenant-or-organization",
+        "x-required-scope": "read",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tenant",
+                "organization"
+              ]
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionContains",
+            "in": "query",
+            "required": false,
+            "description": "Substring filter on the action code",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actionPrefix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "outcome",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "success",
+                "failure",
+                "denied",
+                "error"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actorEmail",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "email"
+            }
+          },
+          {
+            "name": "actorEmailContains",
+            "in": "query",
+            "required": false,
+            "description": "Substring filter on the actor email, case-insensitive",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "resourceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Export created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "exportId",
+                    "status",
+                    "count",
+                    "bytes"
+                  ],
+                  "properties": {
+                    "exportId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/v1/tenant/{tenantId}/audit/exports/{exportId}": {
+      "get": {
+        "operationId": "getTenantTenantIdAuditExportsExportId",
+        "tags": [
+          "Audit"
+        ],
+        "summary": "Get an audit export",
+        "description": "Returns the export metadata and a 15-minute presigned URL for the NDJSON.gz object.",
+        "x-required-key-type": "tenant-or-organization",
+        "x-required-scope": "read",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "exportId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Export status and download URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "exportId",
+                    "status",
+                    "downloadUrl"
+                  ],
+                  "properties": {
+                    "exportId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "bytes": {
+                      "type": "integer"
+                    },
+                    "downloadUrl": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
     "/v1/tenant/{tenantId}/processes": {
       "get": {
         "operationId": "getTenantTenantIdProcesses",
@@ -10977,6 +11451,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -16113,6 +16590,7 @@
                     "type": "string",
                     "enum": [
                       "normal",
+                      "free",
                       "sandbox",
                       "demo"
                     ]
